@@ -22,6 +22,9 @@ final class OpenApiSupport {
 
     private static final String JSON = "application/json";
     private static final String SAMPLE_TIMESTAMP = "2026-01-15T10:30:00Z";
+    public static final String TIMESTAMP = "timestamp";
+    public static final String MESSAGE = "message";
+    public static final String CODE = "code";
 
     private OpenApiSupport() {
     }
@@ -46,10 +49,10 @@ final class OpenApiSupport {
     private static Schema<?> errorResponseSchema() {
         return new ObjectSchema()
                 .description("Error returned by every endpoint.")
-                .addProperty("code", new StringSchema().description("Stable code that identifies the error."))
-                .addProperty("message", new StringSchema().description("Human readable explanation."))
-                .addProperty("timestamp", new DateTimeSchema().description("Moment the error was produced."))
-                .required(List.of("code", "message", "timestamp"));
+                .addProperty(CODE, new StringSchema().description("Stable code that identifies the error."))
+                .addProperty(MESSAGE, new StringSchema().description("Human readable explanation."))
+                .addProperty(TIMESTAMP, new DateTimeSchema().description("Moment the error was produced."))
+                .required(List.of(CODE, MESSAGE, TIMESTAMP));
     }
 
     static ApiResponse response(
@@ -70,9 +73,9 @@ final class OpenApiSupport {
 
     static Map<String, Object> error(String code, String message) {
         Map<String, Object> value = new LinkedHashMap<>();
-        value.put("code", code);
-        value.put("message", message);
-        value.put("timestamp", SAMPLE_TIMESTAMP);
+        value.put(CODE, code);
+        value.put(MESSAGE, message);
+        value.put(TIMESTAMP, SAMPLE_TIMESTAMP);
         return value;
     }
 }

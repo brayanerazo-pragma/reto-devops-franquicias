@@ -4,6 +4,7 @@ import static com.pragma.franquicias.api.docs.OpenApiSupport.componentsWithError
 import static com.pragma.franquicias.api.docs.OpenApiSupport.error;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.response;
 
+import com.pragma.franquicias.api.product.ProductRoutes;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -28,18 +29,19 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-// The router stays free of documentation annotations: the OpenAPI description of the endpoint lives here.
 @Configuration
 public class TopStockProductsApiDocs {
-
-    private static final String PATH = "/api/v1/franchises/{franchiseId}/top-stock-products";
     private static final String SAMPLE_FRANCHISE_ID = "3f2b8c1e-7a4d-4e59-9c0a-1d6e5b8f2a47";
+    public static final String BRANCH_ID = "branchId";
+    public static final String PRODUCT = "product";
+    public static final String BRANCH_NAME = "branchName";
+    public static final String ERROR_RESPONSE = "ErrorResponse";
 
     @Bean
     public OpenApiCustomizer topStockProductsDocs() {
         return openApi -> {
             registerSchemas(openApi);
-            openApi.path(PATH, new PathItem().get(topStockProductsOperation()));
+            openApi.path(ProductRoutes.TOP_STOCK_PRODUCTS_PATH, new PathItem().get(topStockProductsOperation()));
         };
     }
 
@@ -58,10 +60,10 @@ public class TopStockProductsApiDocs {
                 .addProperty("stock", new IntegerSchema());
         return new ObjectSchema()
                 .description("A branch with its product of highest stock.")
-                .addProperty("branchId", new UUIDSchema())
-                .addProperty("branchName", new StringSchema())
-                .addProperty("product", product)
-                .required(List.of("branchId", "branchName"));
+                .addProperty(BRANCH_ID, new UUIDSchema())
+                .addProperty(BRANCH_NAME, new StringSchema())
+                .addProperty(PRODUCT, product)
+                .required(List.of(BRANCH_ID, BRANCH_NAME));
     }
 
     private Operation topStockProductsOperation() {
@@ -83,19 +85,19 @@ public class TopStockProductsApiDocs {
                         .addApiResponse("200", listResponse())
                         .addApiResponse("400", response(
                                 "A franchise id that is not a UUID",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "invalidId",
                                 "Invalid franchise id",
                                 error("INVALID_DATA", "Franchise id must be a valid UUID")))
                         .addApiResponse("404", response(
                                 "The franchise does not exist",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "franchiseNotFound",
                                 "Unknown franchise",
                                 error("FRANCHISE_NOT_FOUND", "Franchise '" + SAMPLE_FRANCHISE_ID + "' does not exist")))
                         .addApiResponse("500", response(
                                 "Unexpected error; the details are only written to the server log",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unexpectedError",
                                 "Unexpected failure",
                                 error("INTERNAL_ERROR", "Unexpected error"))));
@@ -123,17 +125,17 @@ public class TopStockProductsApiDocs {
         product.put("name", "Hamburguesa");
         product.put("stock", 40);
         Map<String, Object> row = new LinkedHashMap<>();
-        row.put("branchId", "9a1c4e72-5b3d-4f08-8e61-2c7d0a9b3f15");
-        row.put("branchName", "Centro");
-        row.put("product", product);
+        row.put(BRANCH_ID, "9a1c4e72-5b3d-4f08-8e61-2c7d0a9b3f15");
+        row.put(BRANCH_NAME, "Centro");
+        row.put(PRODUCT, product);
         return row;
     }
 
     private Map<String, Object> norte() {
         Map<String, Object> row = new LinkedHashMap<>();
-        row.put("branchId", "c1f6a3d8-2e7b-4b90-8a54-6d3e9f0b7c21");
-        row.put("branchName", "Norte");
-        row.put("product", null);
+        row.put(BRANCH_ID, "c1f6a3d8-2e7b-4b90-8a54-6d3e9f0b7c21");
+        row.put(BRANCH_NAME, "Norte");
+        row.put(PRODUCT, null);
         return row;
     }
 }

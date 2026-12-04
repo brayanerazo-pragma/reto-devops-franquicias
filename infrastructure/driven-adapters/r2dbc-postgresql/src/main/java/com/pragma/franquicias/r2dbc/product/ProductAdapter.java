@@ -54,6 +54,7 @@ public class ProductAdapter
 
 
     private static final String FOREIGN_KEY_VIOLATION = "23503";
+    public static final String BRANCH_ID = "branchId";
 
     private final R2dbcEntityTemplate template;
     private final ResilientOperations resilient;
@@ -76,7 +77,7 @@ public class ProductAdapter
     @Override
     public Mono<Void> delete(UUID branchId, UUID productId) {
         return resilient.protect(template.delete(
-                        Query.query(where("id").is(productId).and(where("branchId").is(branchId))), ProductData.class)
+                        Query.query(where("id").is(productId).and(where(BRANCH_ID).is(branchId))), ProductData.class)
                 .then());
     }
 
@@ -84,7 +85,7 @@ public class ProductAdapter
     // can tell the client the product was not found; otherwise the updated product is read back.
     @Override
     public Mono<Product> updateStock(UUID branchId, UUID productId, int stock) {
-        Query scope = Query.query(where("id").is(productId).and(where("branchId").is(branchId)));
+        Query scope = Query.query(where("id").is(productId).and(where(BRANCH_ID).is(branchId)));
         return resilient.protect(template.update(scope, Update.update("stock", stock), ProductData.class)
                 .filter(updatedRows -> updatedRows > 0)
                 .flatMap(updatedRows -> template.selectOne(scope, ProductData.class))
@@ -94,7 +95,7 @@ public class ProductAdapter
     // Renames the product scoped to its branch. Completes empty when no row matched.
     @Override
     public Mono<Product> rename(UUID branchId, UUID productId, String name) {
-        Query scope = Query.query(where("id").is(productId).and(where("branchId").is(branchId)));
+        Query scope = Query.query(where("id").is(productId).and(where(BRANCH_ID).is(branchId)));
         return resilient.protect(template.update(scope, Update.update("name", name), ProductData.class)
                 .filter(updatedRows -> updatedRows > 0)
                 .flatMap(updatedRows -> template.selectOne(scope, ProductData.class))

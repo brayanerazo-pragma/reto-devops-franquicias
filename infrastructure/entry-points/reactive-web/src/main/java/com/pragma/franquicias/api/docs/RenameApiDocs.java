@@ -29,9 +29,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RenameApiDocs {
 
-    private static final String FRANCHISE_ID = "3f2b8c1e-7a4d-4e59-9c0a-1d6e5b8f2a47";
+    private static final String FRANCHISE_UID = "3f2b8c1e-7a4d-4e59-9c0a-1d6e5b8f2a47";
     private static final String BRANCH_ID = "9a1c4e72-5b3d-4f08-8e61-2c7d0a9b3f15";
     private static final String PRODUCT_ID = "5d7e2a91-3c4b-4a6f-9b18-0e2f7c6d4a53";
+    public static final String FRANCHISE_ID = "franchiseId";
+    public static final String PIZZA_CO = "Pizza Co";
+    public static final String BRANCH_ID1 = "branchId";
+    public static final String ERROR_RESPONSE = "ErrorResponse";
 
     @Bean
     public OpenApiCustomizer renameDocs() {
@@ -40,49 +44,54 @@ public class RenameApiDocs {
             mergePath(
                     openApi,
                     "/api/v1/franchises/{franchiseId}",
-                    item -> item.patch(operation(
+                    item -> item.patch(operation( new RenameOperationSpec(
                             "renameFranchise",
                             "Rename a franchise",
                             "Franchises",
-                            List.of(pathId("franchiseId", "Identifier of the franchise.", FRANCHISE_ID)),
+                            List.of(pathId(FRANCHISE_ID, "Identifier of the franchise.", FRANCHISE_UID)),
                             "FranchiseResponse",
-                            map("id", FRANCHISE_ID, "name", "Pizza Co"),
+                            map("id", FRANCHISE_UID, "name", PIZZA_CO),
                             "FRANCHISE_NOT_FOUND",
-                            "Franchise '" + FRANCHISE_ID + "' does not exist",
+                            "Franchise '" + FRANCHISE_UID + "' does not exist",
                             "A franchise named 'Pizza Co' already exists",
-                            "Franchise name must be between 1 and 120 characters")));
+                            "Franchise name must be between 1 and 120 characters"))
+                    ));
             mergePath(
                     openApi,
                     "/api/v1/franchises/{franchiseId}/branches/{branchId}",
                     item -> item.patch(operation(
-                            "renameBranch",
+                            new RenameOperationSpec(
+                                    "renameBranch",
                             "Rename a branch of a franchise",
                             "Branches",
                             List.of(
-                                    pathId("franchiseId", "Identifier of the franchise.", FRANCHISE_ID),
-                                    pathId("branchId", "Identifier of the branch.", BRANCH_ID)),
+                                    pathId(FRANCHISE_ID, "Identifier of the franchise.", FRANCHISE_UID),
+                                    pathId(BRANCH_ID1, "Identifier of the branch.", BRANCH_ID)),
                             "BranchResponse",
-                            map("id", BRANCH_ID, "franchiseId", FRANCHISE_ID, "name", "Sur"),
+                            map("id", BRANCH_ID, FRANCHISE_ID, FRANCHISE_UID, "name", "Sur"),
                             "BRANCH_NOT_FOUND",
                             "Branch '" + BRANCH_ID + "' does not exist",
                             "A branch named 'Sur' already exists in this franchise",
-                            "Branch name must be between 1 and 120 characters")));
+                            "Branch name must be between 1 and 120 characters"))
+                    ));
             mergePath(
                     openApi,
                     "/api/v1/branches/{branchId}/products/{productId}",
                     item -> item.patch(operation(
-                            "renameProduct",
+                            new RenameOperationSpec(
+                                    "renameProduct",
                             "Rename a product of a branch",
                             "Products",
                             List.of(
-                                    pathId("branchId", "Identifier of the branch.", BRANCH_ID),
+                                    pathId(BRANCH_ID1, "Identifier of the branch.", BRANCH_ID),
                                     pathId("productId", "Identifier of the product.", PRODUCT_ID)),
                             "ProductResponse",
-                            map("id", PRODUCT_ID, "branchId", BRANCH_ID, "name", "Pizza", "stock", 10),
+                            map("id", PRODUCT_ID, BRANCH_ID1, BRANCH_ID, "name", "Pizza", "stock", 10),
                             "PRODUCT_NOT_FOUND",
                             "Product '" + PRODUCT_ID + "' was not found in branch '" + BRANCH_ID + "'",
                             "A product named 'Pizza' already exists in this branch",
-                            "Product name must be between 1 and 120 characters")));
+                            "Product name must be between 1 and 120 characters"))
+                    ));
         };
     }
 
@@ -101,7 +110,7 @@ public class RenameApiDocs {
                                 .maxLength(120)
                                 .description("New name. Surrounding spaces are removed; it must stay unique inside its "
                                         + "parent (franchises: globally), ignoring upper and lower case.")
-                                .example("Pizza Co"))
+                                .example(PIZZA_CO))
                 .required(List.of("name"));
     }
 
@@ -111,60 +120,50 @@ public class RenameApiDocs {
         return parameter;
     }
 
-    private Operation operation(
-            String operationId,
-            String summary,
-            String tag,
-            List<PathParameter> parameters,
-            String responseSchema,
-            Map<String, Object> renamed,
-            String notFoundCode,
-            String notFoundMessage,
-            String duplicateMessage,
-            String invalidMessage) {
+    private Operation operation(RenameOperationSpec spec) {
         Operation operation = new Operation()
-                .operationId(operationId)
-                .summary(summary)
+                .operationId(spec.operationId())
+                .summary(spec.summary())
                 .description("Replaces the name and returns the updated resource. The rename is scoped to its parent: a "
                         + "resource of another parent is never touched.")
-                .addTagsItem(tag)
+                .addTagsItem(spec.tag())
                 .requestBody(new RequestBody()
                         .required(true)
-                        .content(jsonContent("RenameRequest", "newName", "A valid new name", map("name", "Pizza Co"))))
+                        .content(jsonContent("RenameRequest", "newName", "A valid new name", map("name", PIZZA_CO))))
                 .responses(new ApiResponses()
-                        .addApiResponse("200", response("Renamed", responseSchema, "renamed", "The renamed resource", renamed))
+                        .addApiResponse("200", response("Renamed", spec.responseSchema(), "renamed", "The renamed resource", spec.renamed()))
                         .addApiResponse("400", response(
                                 "Invalid data: missing, blank or too long name, a name that is not text, malformed body "
                                         + "or an id that is not a UUID",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "invalidName",
                                 "Blank name",
-                                error("INVALID_DATA", invalidMessage)))
+                                error("INVALID_DATA", spec.invalidMessage())))
                         .addApiResponse("404", response(
                                 "The resource does not exist under that parent",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "notFound",
                                 "Unknown resource",
-                                error(notFoundCode, notFoundMessage)))
+                                error(spec.notFoundCode(), spec.notFoundMessage())))
                         .addApiResponse("409", response(
                                 "Another resource of the same parent already has that name (ignoring case)",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "duplicateName",
                                 "Name already used",
-                                error("DUPLICATE_NAME", duplicateMessage)))
+                                error("DUPLICATE_NAME", spec.duplicateMessage())))
                         .addApiResponse("415", response(
                                 "The request is not application/json",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unsupportedMediaType",
                                 "Wrong content type",
                                 error("UNSUPPORTED_MEDIA_TYPE", "Content type must be application/json")))
                         .addApiResponse("500", response(
                                 "Unexpected error; the details are only written to the server log",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unexpectedError",
                                 "Unexpected failure",
                                 error("INTERNAL_ERROR", "Unexpected error"))));
-        parameters.forEach(operation::addParametersItem);
+        spec.parameters().forEach(operation::addParametersItem);
         return operation;
     }
 

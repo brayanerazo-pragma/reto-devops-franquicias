@@ -50,22 +50,24 @@ public class ApiErrorHandler {
         }
     }
 
+    public static final String INVALID_DATA = "INVALID_DATA";
+    public static final String DUPLICATE_NAME = "DUPLICATE_NAME";
     // One line per known error. The lookup is by exact class: these exceptions have no subclasses.
     // A new error is added here; any error that is not in the table is answered with a generic 500.
     private static final Map<Class<? extends Throwable>, ApiError> ERRORS = Map.ofEntries(
-            entry(InvalidFranchiseNameException.class, ApiError.of(BAD_REQUEST, "INVALID_DATA")),
-            entry(InvalidBranchNameException.class, ApiError.of(BAD_REQUEST, "INVALID_DATA")),
-            entry(InvalidProductNameException.class, ApiError.of(BAD_REQUEST, "INVALID_DATA")),
-            entry(InvalidProductStockException.class, ApiError.of(BAD_REQUEST, "INVALID_DATA")),
-            entry(InvalidPathIdException.class, ApiError.of(BAD_REQUEST, "INVALID_DATA")),
-            entry(ServerWebInputException.class, ApiError.fixed(BAD_REQUEST, "INVALID_DATA", "Malformed request body")),
+            entry(InvalidFranchiseNameException.class, ApiError.of(BAD_REQUEST, INVALID_DATA)),
+            entry(InvalidBranchNameException.class, ApiError.of(BAD_REQUEST, INVALID_DATA)),
+            entry(InvalidProductNameException.class, ApiError.of(BAD_REQUEST, INVALID_DATA)),
+            entry(InvalidProductStockException.class, ApiError.of(BAD_REQUEST, INVALID_DATA)),
+            entry(InvalidPathIdException.class, ApiError.of(BAD_REQUEST, INVALID_DATA)),
+            entry(ServerWebInputException.class, ApiError.fixed(BAD_REQUEST, INVALID_DATA, "Malformed request body")),
             entry(FranchiseNotFoundException.class, ApiError.of(NOT_FOUND, "FRANCHISE_NOT_FOUND")),
             entry(ServiceUnavailableException.class, ApiError.of(SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE")),
             entry(BranchNotFoundException.class, ApiError.of(NOT_FOUND, "BRANCH_NOT_FOUND")),
             entry(ProductNotFoundException.class, ApiError.of(NOT_FOUND, "PRODUCT_NOT_FOUND")),
-            entry(DuplicateFranchiseNameException.class, ApiError.of(CONFLICT, "DUPLICATE_NAME")),
-            entry(DuplicateBranchNameException.class, ApiError.of(CONFLICT, "DUPLICATE_NAME")),
-            entry(DuplicateProductNameException.class, ApiError.of(CONFLICT, "DUPLICATE_NAME")),
+            entry(DuplicateFranchiseNameException.class, ApiError.of(CONFLICT, DUPLICATE_NAME)),
+            entry(DuplicateBranchNameException.class, ApiError.of(CONFLICT, DUPLICATE_NAME)),
+            entry(DuplicateProductNameException.class, ApiError.of(CONFLICT, DUPLICATE_NAME)),
             entry(
                     UnsupportedMediaTypeStatusException.class,
                     ApiError.fixed(

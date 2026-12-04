@@ -14,7 +14,7 @@ public class FranchiseRouter {
 
     @Bean
     public RouterFunction<ServerResponse> franchiseRoutes(FranchiseHandler handler) {
-        return route(POST("/api/v1/franchises"), handler::create)
-                .andRoute(GET("/api/v1/franchises/{franchiseId}/top-stock-products"), handler::topStockProducts);
+        return route(POST(FranchiseRoutes.FRANCHISE_BASE_PATH), handler::create)
+                .andRoute(GET(FranchiseRoutes.FRANCHISE_BASE_PATH + "/{franchiseId}/top-stock-products"), handler::topStockProducts);
     }
 }

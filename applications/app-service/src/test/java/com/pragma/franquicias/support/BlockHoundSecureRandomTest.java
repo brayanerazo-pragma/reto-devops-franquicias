@@ -20,6 +20,7 @@ class BlockHoundSecureRandomTest {
     }
 
     @Test
+    @SuppressWarnings("java:S2925")
     void aRealBlockingCallIsStillDetectedOnANonBlockingThread() {
         Mono<String> sleeping = Mono.fromCallable(() -> {
             Thread.sleep(10);

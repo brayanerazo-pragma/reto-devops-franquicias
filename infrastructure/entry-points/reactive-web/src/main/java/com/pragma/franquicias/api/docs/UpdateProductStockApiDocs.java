@@ -5,6 +5,7 @@ import static com.pragma.franquicias.api.docs.OpenApiSupport.error;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.jsonContent;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.response;
 
+import com.pragma.franquicias.api.product.ProductRoutes;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -24,19 +25,19 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-// The router stays free of documentation annotations: the OpenAPI description of the endpoint lives here.
 @Configuration
 public class UpdateProductStockApiDocs {
 
-    private static final String PATH = "/api/v1/branches/{branchId}/products/{productId}/stock";
     private static final String SAMPLE_BRANCH_ID = "9a1c4e72-5b3d-4f08-8e61-2c7d0a9b3f15";
     private static final String SAMPLE_PRODUCT_ID = "5d7e2a91-3c4b-4a6f-9b18-0e2f7c6d4a53";
+    public static final String STOCK = "stock";
+    public static final String ERROR_RESPONSE = "ErrorResponse";
 
     @Bean
     public OpenApiCustomizer updateProductStockDocs() {
         return openApi -> {
             registerSchemas(openApi);
-            openApi.path(PATH, new PathItem().patch(updateProductStockOperation()));
+            openApi.path(ProductRoutes.UPDATE_PRODUCT_STOCK_PATH, new PathItem().patch(updateProductStockOperation()));
         };
     }
 
@@ -50,13 +51,13 @@ public class UpdateProductStockApiDocs {
         return new ObjectSchema()
                 .description("The new stock of the product.")
                 .addProperty(
-                        "stock",
+                        STOCK,
                         new IntegerSchema()
                                 .minimum(BigDecimal.ZERO)
                                 .description("New stock: a whole number greater than or equal to 0. It replaces the "
                                         + "current value; decimals and text are rejected, not converted.")
                                 .example(25))
-                .required(List.of("stock"));
+                .required(List.of(STOCK));
     }
 
     private Operation updateProductStockOperation() {
@@ -88,7 +89,7 @@ public class UpdateProductStockApiDocs {
                         .addApiResponse("400", response(
                                 "Invalid data: missing, negative, decimal or text stock, malformed body, or an id that "
                                         + "is not a UUID",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "invalidStock",
                                 "Negative stock",
                                 error(
@@ -98,7 +99,7 @@ public class UpdateProductStockApiDocs {
                         .addApiResponse("404", response(
                                 "The product is not in that branch: it does not exist, it belongs to another branch "
                                         + "or the branch does not exist",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "productNotFound",
                                 "Unknown product",
                                 error(
@@ -107,13 +108,13 @@ public class UpdateProductStockApiDocs {
                                                 + SAMPLE_BRANCH_ID + "'")))
                         .addApiResponse("415", response(
                                 "The request is not application/json",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unsupportedMediaType",
                                 "Wrong content type",
                                 error("UNSUPPORTED_MEDIA_TYPE", "Content type must be application/json")))
                         .addApiResponse("500", response(
                                 "Unexpected error; the details are only written to the server log",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unexpectedError",
                                 "Unexpected failure",
                                 error("INTERNAL_ERROR", "Unexpected error"))));
@@ -121,7 +122,7 @@ public class UpdateProductStockApiDocs {
 
     private Map<String, Object> request() {
         Map<String, Object> value = new LinkedHashMap<>();
-        value.put("stock", 25);
+        value.put(STOCK, 25);
         return value;
     }
 
@@ -130,7 +131,7 @@ public class UpdateProductStockApiDocs {
         value.put("id", SAMPLE_PRODUCT_ID);
         value.put("branchId", SAMPLE_BRANCH_ID);
         value.put("name", "Hamburguesa");
-        value.put("stock", 25);
+        value.put(STOCK, 25);
         return value;
     }
 }

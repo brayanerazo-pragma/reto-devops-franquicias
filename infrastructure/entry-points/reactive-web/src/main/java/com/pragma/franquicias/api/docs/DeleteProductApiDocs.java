@@ -5,6 +5,7 @@ import static com.pragma.franquicias.api.docs.OpenApiSupport.error;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.mergePath;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.response;
 
+import com.pragma.franquicias.api.product.ProductRoutes;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.UUIDSchema;
 import io.swagger.v3.oas.models.parameters.PathParameter;
@@ -17,8 +18,6 @@ import org.springframework.context.annotation.Configuration;
 // The router stays free of documentation annotations: the OpenAPI description of the endpoint lives here.
 @Configuration
 public class DeleteProductApiDocs {
-
-    private static final String PATH = "/api/v1/branches/{branchId}/products/{productId}";
     private static final String SAMPLE_BRANCH_ID = "9a1c4e72-5b3d-4f08-8e61-2c7d0a9b3f15";
     private static final String SAMPLE_PRODUCT_ID = "5d7e2a91-3c4b-4a6f-9b18-0e2f7c6d4a53";
 
@@ -26,7 +25,7 @@ public class DeleteProductApiDocs {
     public OpenApiCustomizer deleteProductDocs() {
         return openApi -> {
             componentsWithErrorSchema(openApi);
-            mergePath(openApi, PATH, item -> item.delete(deleteProductOperation()));
+            mergePath(openApi, ProductRoutes.DELETE_PRODUCT_PATH, item -> item.delete(deleteProductOperation()));
         };
     }
 

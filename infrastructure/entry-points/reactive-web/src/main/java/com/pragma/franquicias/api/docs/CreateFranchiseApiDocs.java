@@ -5,6 +5,7 @@ import static com.pragma.franquicias.api.docs.OpenApiSupport.error;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.jsonContent;
 import static com.pragma.franquicias.api.docs.OpenApiSupport.response;
 
+import com.pragma.franquicias.api.franchise.FranchiseRoutes;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -22,17 +23,17 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-// The router stays free of documentation annotations: the OpenAPI description of the endpoint lives here.
 @Configuration
 public class CreateFranchiseApiDocs {
 
-    private static final String PATH = "/api/v1/franchises";
+    public static final String ERROR_RESPONSE = "ErrorResponse";
+    public static final String BURGER_CO = "Burger Co";
 
     @Bean
     public OpenApiCustomizer createFranchiseDocs() {
         return openApi -> {
             registerSchemas(openApi);
-            openApi.path(PATH, new PathItem().post(createFranchiseOperation()));
+            openApi.path(FranchiseRoutes.FRANCHISE_BASE_PATH, new PathItem().post(createFranchiseOperation()));
         };
     }
 
@@ -52,7 +53,7 @@ public class CreateFranchiseApiDocs {
                                 .maxLength(120)
                                 .description("Franchise name. Surrounding spaces are removed; it must be unique "
                                         + "ignoring upper and lower case.")
-                                .example("Burger Co"))
+                                .example(BURGER_CO))
                 .required(List.of("name"));
     }
 
@@ -79,25 +80,25 @@ public class CreateFranchiseApiDocs {
                         .addApiResponse("400", response(
                                 "Invalid data: missing, blank or too long name, malformed body or a name that is "
                                         + "not text",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "invalidName",
                                 "Blank name",
                                 error("INVALID_DATA", "Franchise name must be between 1 and 120 characters")))
                         .addApiResponse("409", response(
                                 "A franchise with that name already exists (ignoring case)",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "duplicateName",
                                 "Name already used",
                                 error("DUPLICATE_NAME", "A franchise named 'Burger Co' already exists")))
                         .addApiResponse("415", response(
                                 "The request is not application/json",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unsupportedMediaType",
                                 "Wrong content type",
                                 error("UNSUPPORTED_MEDIA_TYPE", "Content type must be application/json")))
                         .addApiResponse("500", response(
                                 "Unexpected error; the details are only written to the server log",
-                                "ErrorResponse",
+                                ERROR_RESPONSE,
                                 "unexpectedError",
                                 "Unexpected failure",
                                 error("INTERNAL_ERROR", "Unexpected error"))));
@@ -105,14 +106,14 @@ public class CreateFranchiseApiDocs {
 
     private Map<String, Object> request() {
         Map<String, Object> value = new LinkedHashMap<>();
-        value.put("name", "Burger Co");
+        value.put("name", BURGER_CO);
         return value;
     }
 
     private Map<String, Object> created() {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("id", "3f2b8c1e-7a4d-4e59-9c0a-1d6e5b8f2a47");
-        value.put("name", "Burger Co");
+        value.put("name", BURGER_CO);
         return value;
     }
 }
