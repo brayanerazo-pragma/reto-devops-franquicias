@@ -19,6 +19,7 @@ public class ProductHandler {
 
     private static final String INVALID_BRANCH_ID = "Branch id must be a valid UUID";
     private static final String INVALID_PRODUCT_ID = "Product id must be a valid UUID";
+    public static final String BRANCH_ID = "branchId";
 
     private final CreateProductUseCase createProductUseCase;
     private final DeleteProductUseCase deleteProductUseCase;
@@ -26,7 +27,7 @@ public class ProductHandler {
     private final ApiErrorHandler apiErrorHandler;
 
     public Mono<ServerResponse> create(ServerRequest request) {
-        return pathUuid(request, "branchId", INVALID_BRANCH_ID)
+        return pathUuid(request, BRANCH_ID, INVALID_BRANCH_ID)
                 .flatMap(branchId -> request.bodyToMono(CreateProductRequest.class)
                         .defaultIfEmpty(new CreateProductRequest(null, null))
                         .flatMap(body -> createProductUseCase.execute(branchId, body.name(), body.stock())))
@@ -37,7 +38,7 @@ public class ProductHandler {
 
     // Deleting is idempotent: 204 whether the product existed or not. Clients that want to check query it.
     public Mono<ServerResponse> delete(ServerRequest request) {
-        return pathUuid(request, "branchId", INVALID_BRANCH_ID)
+        return pathUuid(request, BRANCH_ID, INVALID_BRANCH_ID)
                 .zipWith(pathUuid(request, "productId", INVALID_PRODUCT_ID))
                 .flatMap(ids -> deleteProductUseCase.execute(ids.getT1(), ids.getT2()))
                 .then(Mono.defer(() -> ServerResponse.noContent().build()))
@@ -45,7 +46,7 @@ public class ProductHandler {
     }
 
     public Mono<ServerResponse> updateStock(ServerRequest request) {
-        return pathUuid(request, "branchId", INVALID_BRANCH_ID)
+        return pathUuid(request, BRANCH_ID, INVALID_BRANCH_ID)
                 .zipWith(pathUuid(request, "productId", INVALID_PRODUCT_ID))
                 .flatMap(ids -> request.bodyToMono(UpdateProductStockRequest.class)
                         .defaultIfEmpty(new UpdateProductStockRequest(null))

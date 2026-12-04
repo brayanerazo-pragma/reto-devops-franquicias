@@ -13,6 +13,6 @@ public class BranchRouter {
 
     @Bean
     public RouterFunction<ServerResponse> branchRoutes(BranchHandler handler) {
-        return route(POST("/api/v1/franchises/{franchiseId}/branches"), handler::create);
+        return route(POST(BranchRoutes.BRANCHES_PATH), handler::create);
     }
 }
